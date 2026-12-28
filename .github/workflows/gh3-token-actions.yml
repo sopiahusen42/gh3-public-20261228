@@ -1,0 +1,24 @@
+name: gh3-token-actions
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: probe
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          for url in \
+            "https://api.github.com/repos/sopiahusen42/gh3-private-20261228" \
+            "https://api.github.com/repos/sopiahusen42/gh3-private-20261228/actions/artifacts" \
+            "https://api.github.com/repos/sopiahusen42/gh3-private-20261228/actions/artifacts/18043143770" \
+            "https://api.github.com/repos/sopiahusen42/gh3-private-20261228/actions/artifacts/18043143770/zip" \
+            "https://api.github.com/repos/sopiahusen42/gh3-private-20261228/actions/caches" ; do
+            code=$(curl -s -o /tmp/out -w "%{http_code}" -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$url")
+            echo "CHECK $code $url :: $(head -c 200 /tmp/out | tr -d '\n')"
+          done
